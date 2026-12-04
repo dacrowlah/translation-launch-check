@@ -192,7 +192,19 @@
       "11\u670827\u65e5\uff08\u91d1\uff09\uff5e30\u65e5\uff08\u706b\uff09",
       [["weekday_date_match", "11/30 Mon", "11/30 Tue"]]
     ],
-    ["de-DE", "Nov 1", "Dienstag, 1. November", [["weekday_date_match", "11/1 Mon", "11/1 Tue"]]]
+    ["de-DE", "Nov 1", "Dienstag, 1. November", [["weekday_date_match", "11/1 Mon", "11/1 Tue"]]],
+    [
+      "de-DE",
+      "Oct 31 and Nov 2",
+      "Samstag, 31. Oktober und Dienstag, 2. November",
+      [["weekday_date_match", "10/31 Sun", "10/31 Sat"]]
+    ],
+    [
+      "de-DE",
+      "Nov 1 - Nov 15, 2027",
+      "Sonntag, 1. November - Montag, 15. November 2027",
+      [["weekday_date_match", "11/1 Mon", "11/1 Sun"]]
+    ]
   ],
   "known_limitation_a_cross_month_japanese_range_with_weekdays_is_unread": [
     [
