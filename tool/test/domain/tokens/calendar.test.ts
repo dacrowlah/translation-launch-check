@@ -1,42 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
+  daysAgo,
   isoDate,
-  nextOccurrence,
-  recentStart,
+  nearestYear,
   weekdayOf,
+  yearOfIso,
 } from "../../../src/domain/tokens/calendar.js";
-import { FAKE_NOW } from "../../support/clock.js";
 
-describe("calendar", () => {
-  it("next_occurrence_counts_today", () => {
-    expect(nextOccurrence(11, 12, FAKE_NOW)).toBe("2026-11-12");
-    expect(nextOccurrence(1, 5, FAKE_NOW)).toBe("2027-01-05");
-    expect(weekdayOf("2026-11-29")).toBe(6);
-  });
-
+describe("weekdayOf", () => {
   it.each([
     ["1970-01-01", 3],
     ["2026-11-02", 0],
     ["2026-11-08", 6],
+    ["2026-11-29", 6],
     ["2024-02-29", 3],
   ])("numbers_weekdays_from_monday_zero %s", (iso, weekday) => {
     expect(weekdayOf(iso)).toBe(weekday);
-  });
-
-  it("keeps_a_date_earlier_this_year_in_the_past_for_next_year", () => {
-    expect(nextOccurrence(11, 11, FAKE_NOW)).toBe("2027-11-11");
-  });
-
-  it("finds_the_next_leap_day", () => {
-    expect(nextOccurrence(2, 29, FAKE_NOW)).toBe("2028-02-29");
-  });
-
-  it.each([
-    [2, 30],
-    [11, 31],
-    [4, 31],
-  ])("returns_null_for_a_date_that_never_exists %s/%s", (m, d) => {
-    expect(nextOccurrence(m, d, FAKE_NOW)).toBeNull();
   });
 });
 
@@ -51,14 +30,36 @@ describe("isoDate", () => {
   });
 });
 
-describe("recentStart", () => {
+describe("yearOfIso", () => {
+  it("reads_the_year_of_an_iso_date", () => {
+    expect(yearOfIso("2026-12-04")).toBe(2026);
+  });
+});
+
+describe("nearestYear", () => {
   it.each([
-    ["2026-12-04", "2026-11-04"],
-    ["2026-11-12", "2026-10-13"],
-    ["2027-01-10", "2026-12-11"],
-    ["2028-03-30", "2028-02-29"],
-    ["2027-03-30", "2027-02-28"],
-  ])("is_the_day_30_days_before_today %s", (today, start) => {
-    expect(recentStart(today)).toBe(start);
+    // [month, day, anchor, year]: the year of month/day nearest the anchor date
+    [11, 1, { year: 2026, month: 11, day: 29 }, 2026],
+    [1, 10, { year: 2026, month: 12, day: 28 }, 2027],
+    [12, 28, { year: 2027, month: 1, day: 10 }, 2026],
+    [6, 1, { year: 2026, month: 12, day: 2 }, 2027],
+    [6, 1, { year: 2026, month: 11, day: 30 }, 2026],
+    // 2027-03-02 and 2028-03-02 are both 183 days from 2027-09-01: the later wins
+    [3, 2, { year: 2027, month: 9, day: 1 }, 2028],
+  ])("takes_the_year_nearest_the_anchor_%#", (month, day, anchor, year) => {
+    expect(nearestYear(month, day, anchor)).toBe(year);
+  });
+});
+
+describe("daysAgo", () => {
+  it.each([
+    [{ year: 2026, month: 11, day: 29 }, "2026-12-04", 5],
+    [{ year: 2026, month: 12, day: 4 }, "2026-12-04", 0],
+    [{ year: 2026, month: 12, day: 6 }, "2026-12-04", -2],
+    [{ year: 2026, month: 12, day: 28 }, "2027-01-05", 8],
+    // a day the month lacks counts as the day after the month's last: Feb 29 2027 is Mar 1
+    [{ year: 2027, month: 2, day: 29 }, "2027-03-01", 0],
+  ])("counts_days_from_the_day_to_today_%#", (day, today, days) => {
+    expect(daysAgo(day, today)).toBe(days);
   });
 });
