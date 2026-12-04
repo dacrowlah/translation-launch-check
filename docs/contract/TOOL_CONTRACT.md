@@ -170,7 +170,7 @@ Checks and default severities (the 24 check ids; severities come from `severitie
 | `currency_amount` | A currency amount differs (same currency) | blocker |
 | `currency_code` | The currency differs from the master ("confirm local price"), or the master's price is not found (unsure) | warning |
 | `dates` | A date (month, day) differs, or a weekday the master names differs | blocker |
-| `weekday_date_match` | A weekday does not match its date. A line's dates are read as one period: a date without a year takes the year (of the anchor, or one either side) that puts it nearest the anchor. The anchor is the translation's first date with a year, else the master's; with no year on either line, it is the translation's first date, in the first year in which the line's last date is on or after the run date. Such a line also passes when all its weekdays match the period a year earlier, if that period ended at most 30 days before the run date | warning |
+| `weekday_date_match` | A weekday does not match its date. A line's dates are read as one period: a date without a year takes the year (of the anchor, or one either side) that puts it nearest the anchor. The anchor is the translation's first date with a year, else the master's; with no year on either line, it is the translation's first date, in the first year in which the line's latest date is on or after the run date. Such a line also passes when all its weekdays match the period a year earlier, if that period ended at most 30 days before the run date | warning |
 | `merge_tags` | Merge tags differ by name: missing, renamed or extra | blocker |
 | `url_params` | A URL is missing, its host differs, or a query parameter differs | blocker |
 | `url_path` | A URL path differs (localized path) | info |

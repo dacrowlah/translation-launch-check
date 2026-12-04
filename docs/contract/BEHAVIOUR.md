@@ -391,9 +391,9 @@ are read as one period, in one calendar:
 - The anchor is the translation's first date with a year. Without one, it is the master's
   first date with a year.
 - With no year on either line, the anchor is the translation's first date (with or without a
-  weekday), in the first year in which the line's last date falls on or after the run date:
+  weekday), in the first year in which the line's latest date falls on or after the run date:
   the current or coming period. The line also passes when all its weekdays match the period a
-  year earlier, if that period's last date is at most 30 days before the run date (copy
+  year earlier, if that period's latest date is at most 30 days before the run date (copy
   written for 2026-11-29 stays quiet on 2026-12-04).
 - When no reading fits, the rows are those of the first reading (the stated year, or the
   current or coming period), each with that reading's weekday.

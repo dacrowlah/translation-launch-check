@@ -162,22 +162,49 @@ become limitations or unsure findings, not new parsing rules.
   a year earlier if that ended at most 30 days before the run date. With a run date of
   2026-11-12, `de-DE` `Sunday, Oct 4` / `Sonntag, 4. Oktober` -> weekday_date_match:
   `10/4 Mon` -> `10/4 Sun`.
+  Why: reading a line as one period around one anchor keeps ranges and New Year together, and a
+  wrong reading yields a warning a reviewer can dismiss.
 - **A weekday that fits only a period that ended in the last 30 days is not flagged.** A line
   without a year passes when all its weekdays match the period a year before the current or
   coming one, if that ended at most 30 days before the run date, even if they are wrong for
   the coming one. With a run date of 2026-11-12, `de-DE` `Nov 1` / `Sonntag, 1. November` ->
   no finding.
-- **Dates on one line more than about six months apart may be read in the wrong year.** Every
-  date without a year is pulled into the year that puts it nearest the line's anchor. With a
-  run date of 2026-11-12, `de-DE` `Jan 10 and Sep 1` /
+  Why: reading a line as one period around one anchor keeps ranges and New Year together, and a
+  wrong reading yields a warning a reviewer can dismiss.
+- **A date far from the line's other dates may be read in the wrong year.** Every date without
+  a year is pulled into the year that puts it nearest the line's anchor, with no bound on the
+  distance; at more than about six months apart that can be a year off. With a run date of
+  2026-11-12, `de-DE` `Jan 10 and Sep 1` /
   `Sonntag, 10. Januar und Mittwoch, 1. September` (right for 2027) -> weekday_date_match:
   `9/1 Tue` -> `9/1 Wed`, because September 1 is read in 2026, nearer January 10, 2027.
+  Why: reading a line as one period around one anchor keeps ranges and New Year together, and a
+  wrong reading yields a warning a reviewer can dismiss.
+- **A stated year far from the line's other dates pulls them toward it.** A year stated on the
+  line fixes the anchor, and a date without a year takes the year nearest it, however far away.
+  With a run date of 2026-11-20, `de-DE` `Founded Jan 1, 1998. Sale on Sunday, Nov 29.` /
+  `Gegruendet am 1. Januar 1998. Sale am Sonntag, 29. November.` -> weekday_date_match:
+  `11/29 Sat` -> `11/29 Sun`, because November 29 is read in 1997.
+  Why: reading a line as one period around one anchor keeps ranges and New Year together, and a
+  wrong reading yields a warning a reviewer can dismiss.
 - **A year stated in the master is applied to a translation that states none,** even if the
   translation meant another year. With a run date of 2026-11-12, `de-DE` `Nov 8, 2026` /
   `Montag, 8. November` -> weekday_date_match: `11/8 Sun` -> `11/8 Mon`.
+  Why: reading a line as one period around one anchor keeps ranges and New Year together, and a
+  wrong reading yields a warning a reviewer can dismiss.
 - **February 29 read in a year without one is not checked.** The date does not exist in that
   reading, so it gives no row. With a run date of 2026-11-12, `de-DE` `Feb 29` /
   `Montag, 29. Februar` -> no finding (read in 2027).
+  Why: reading a line as one period around one anchor keeps ranges and New Year together, and a
+  wrong reading yields a warning a reviewer can dismiss.
+- **February 29 skipped in the previous-period reading can let that reading pass a line the
+  primary reading flags.** The date gives no row in a year without a February 29, so that
+  reading has nothing to mismatch. With a run date of 2027-03-20, `de-DE`
+  `Thursday, Dec 31 - Monday, Feb 29` / `Donnerstag, 31. Dezember - Montag, 29. Februar` ->
+  no finding: the coming period (2027-28) would give `12/31 Fri` -> `12/31 Thu` and
+  `2/29 Tue` -> `2/29 Mon`, but the previous one (2026-27) matches on December 31 and has no
+  February 29 to check.
+  Why: reading a line as one period around one anchor keeps ranges and New Year together, and a
+  wrong reading yields a warning a reviewer can dismiss.
 - **An unread date is a certain blocker, not a question.** `de-DE` `Ends Nov 29` /
   `Endet am neunundzwanzigsten November` -> dates: `11/29` -> (none). The unsure tier covers
   prices only; the tool has no signal that a date was written in a form it cannot read. Not

@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkDates } from "../../../src/domain/checks/dates.js";
-import { aPair, ctx } from "../../support/builders.js";
-import { rows } from "../../support/rows.js";
+import { RUN_DATE, weekdayRows } from "../../support/weekday-rows.js";
 
 // Weekdays used below: 2026-11-01 Sun, 2026-11-15 Sun, 2026-11-27 Fri, 2026-11-29 Sun,
 // 2026-12-01 Tue, 2026-12-06 Sun, 2026-12-28 Mon; 2027-01-10 Sun, 2027-10-15 Fri,
 // 2027-11-01 Mon, 2027-11-15 Mon, 2027-11-20 Sat, 2027-11-28 Sun, 2027-11-29 Mon,
 // 2027-11-30 Tue, 2027-12-06 Mon, 2027-12-20 Mon.
-const RUN_DATE = "2026-12-04";
-const weekdayRows = (master: string, target: string, locale = "de-DE", today = RUN_DATE) =>
-  rows(checkDates(aPair(master, target, locale), { ...ctx(locale), today }).weekday_date_match);
 
 describe("weekday_date_match reads a yearless line as its current or a recent period", () => {
   it("accepts_a_date_whose_period_ended_5_days_ago", () => {
@@ -112,57 +107,5 @@ describe("weekday_date_match reads every date of a line in one period", () => {
   it("flags_a_british_range_whose_weekdays_fit_different_years", () => {
     const target = "Saturday 28 November - Wednesday 1 December";
     expect(weekdayRows("Nov 28 - Dec 1", target, "en-GB")).toEqual([["11/28 Sun", "11/28 Sat"]]);
-  });
-});
-
-describe("weekday_date_match on a line with a stated year", () => {
-  it("reads_a_yearless_date_in_the_year_of_a_later_date_on_the_line", () => {
-    const target = "Freitag, 27. November - Sonntag, 6. Dezember 2026";
-    expect(weekdayRows("Nov 27 - Dec 6, 2026", target)).toEqual([]);
-  });
-  // Nearest 2027-12-06: Nov 27 2027, a Saturday.
-  it("flags_a_yearless_date_wrong_for_the_stated_year", () => {
-    const target = "Freitag, 27. November - Montag, 6. Dezember 2027";
-    expect(weekdayRows("Nov 27 - Dec 6, 2027", target)).toEqual([["11/27 Sat", "11/27 Fri"]]);
-  });
-  it.each([
-    ["2026", []],
-    ["2027", [["11/29 Mon", "11/29 Sun"]]],
-  ])("takes_the_year_from_a_date_without_a_weekday %s", (year, expected) => {
-    const master = `Sunday, Nov 29. Valid until Dec 31, ${year}.`;
-    const target = `Sonntag, 29. November. Gueltig bis 31. Dezember ${year}.`;
-    expect(weekdayRows(master, target)).toEqual(expected);
-  });
-  // Nearest 2026-12-01: Nov 29 2026, a Sunday. Nearest 2028-01-31 it would be 2027, a Monday.
-  it("anchors_on_the_first_stated_year_of_the_translation", () => {
-    const target = "Sonntag, 29. November, vom 1. Dezember 2026 bis 31. Januar 2028";
-    expect(weekdayRows("Nov 29, Dec 1, 2026 - Jan 31, 2028", target)).toEqual([]);
-  });
-  it.each([
-    ["Sunday, Nov 29, 2027", "Sonntag, 29. November 2027", [["11/29 Mon", "11/29 Sun"]]],
-    ["Sunday, Nov 1, 2026", "Sonntag, 1. November 2026", []],
-    [
-      "Sunday, Nov 29, 2026 and Monday, Nov 29, 2027",
-      "Sonntag, 29. November 2026 und Montag, 29. November 2027",
-      [],
-    ],
-  ])("checks_a_date_with_a_year_against_that_year %s", (master, target, expected) => {
-    expect(weekdayRows(master, target)).toEqual(expected);
-  });
-});
-
-describe("weekday_date_match takes the master's year when the translation states none", () => {
-  // Nov 29 2027 Mon; Nov 1 2026 Sun (33 days ago, so flagged without the master's year).
-  it.each([
-    ["Nov 29, 2027", "Sonntag, 29. November", [["11/29 Mon", "11/29 Sun"]]],
-    ["Nov 1, 2026", "Sonntag, 1. November", []],
-  ])("reads_the_translation_in_the_master_year %s", (master, target, expected) => {
-    expect(weekdayRows(master, target)).toEqual(expected);
-  });
-  // Nearest the translation's 2026-12-31: Nov 29 2026, a Sunday (2027 would be a Monday).
-  it("prefers_the_translation_year_to_the_master_year", () => {
-    const master = "Sunday, Nov 29. Valid until Dec 31, 2027.";
-    const target = "Sonntag, 29. November. Gueltig bis 31. Dezember 2026.";
-    expect(weekdayRows(master, target)).toEqual([]);
   });
 });

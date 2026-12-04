@@ -2,7 +2,7 @@ import { daysAgo, nearestYear, yearOfIso, type Day } from "../tokens/calendar.js
 import type { DateToken } from "../tokens/dates.js";
 import type { Tokens } from "../tokens/tokenize.js";
 
-/** How many days after its last date a line without a year may still mean that period. */
+/** How many days after its latest date a line without a year may still mean that period. */
 const RECENT_DAYS = 30;
 
 /** The year a date of the line is read in. */
@@ -18,7 +18,7 @@ const nearTo =
 
 const anchorIn = (first: DateToken, year: number): Day => ({ ...first, year });
 
-/** Days since the line's last date when its first date falls in the given year. */
+/** Days since the line's latest date when its dates are read around the anchor. */
 const endedAgo = (dates: readonly DateToken[], anchor: Day, today: string): number => {
   const yearOf = nearTo(anchor);
   return Math.min(...dates.map((d) => daysAgo({ ...d, year: yearOf(d) }, today)));
