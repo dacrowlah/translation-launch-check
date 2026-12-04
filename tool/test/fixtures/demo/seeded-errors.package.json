@@ -27,12 +27,12 @@
       "channel": "email",
       "field": "preheader",
       "texts": {
-        "en-US": "Members can shop the sale first from Nov 26.",
-        "de-DE": "Mitglieder shoppen schon ab 26. November.",
-        "fr-FR": "Les membres en profitent dès le vendredi 26 novembre.",
-        "ja-JP": "会員の方は11月26日からセールで先行してお買い物いただけます。",
-        "en-GB": "Members can shop the sale first from 26 November.",
-        "de-CH": "Mitglieder können ab 26. November zuerst einkaufen."
+        "en-US": "Members can shop the sale first from Nov 26, 2026.",
+        "de-DE": "Mitglieder shoppen schon ab 26. November 2026.",
+        "fr-FR": "Les membres en profitent dès le vendredi 26 novembre 2026.",
+        "ja-JP": "会員の方は2026年11月26日からセールで先行してお買い物いただけます。",
+        "en-GB": "Members can shop the sale first from 26 November 2026.",
+        "de-CH": "Mitglieder können ab 26. November 2026 zuerst einkaufen."
       }
     },
     {
