@@ -4,7 +4,7 @@ guard's own probes."""
 import pytest
 from send_package import DEMO
 
-from demo_dates import yearless_cells, yearless_weekday_dates
+from demo_dates import demo_text, yearless_cells, yearless_weekday_dates
 
 YEARLESS = [
     "Sunday, Nov 29",
@@ -17,6 +17,16 @@ YEARLESS = [
     "Sunday the 29th of November",
     "Sunday, the 29th of November",
     "Sunday 9/1",
+    "Montag, 30.11.",
+    "Monday 11/30",
+    "Monday 30/11",
+    "11/30\uff08\u6708\uff09",
+    "Montag, 30.November",
+    "Sonntag, den 29. November",
+    "Sunday, the 29th of November",
+    "Monday 30th November",
+    "until Sunday, Nov 29, 2026. Extra points on Monday, Nov 30.",
+    "Monday, Nov 30: 2000 bonus points.",
     "Sonntag, 29. November",
     "Sonnabend, den 28. November",
     "So., 29. Nov.",
@@ -41,6 +51,10 @@ WITH_YEAR = [
     "Sun, Nov 29th 2026",
     "Sunday the 29th of November 2026",
     "Sunday 9/1/2026",
+    "Montag, 30.11.2026",
+    "Monday 11/30/2026",
+    "Monday 30/11/2026",
+    "11/30/2026\uff08\u6708\uff09",
     "Sonntag, 29. November 2026",
     "So., 29. Nov. 2026",
     "So, 29.11.2026",
@@ -56,6 +70,10 @@ NO_WEEKDAY_DATE = [
     "Black Friday : fin des offres le 30 novembre.",
     "Black Friday: bis 30. November",
     "Sale ends Nov 30.",
+    "Black Friday Angebote bis 30. November.",
+    "Ab Donnerstag sind alle Marken 30 % reduziert.",
+    "Thursday only: 2 decks for $50.",
+    "Des jeudi : 2 juniors gratuits.",
     "",
 ]
 
@@ -80,6 +98,17 @@ def test_a_cell_is_reported_by_its_line_id_and_column():
     assert yearless_cells(text) == [("L2", "en-US")]
 
 
-@pytest.mark.parametrize("name", sorted(path.name for path in DEMO.glob("*.csv")))
-def test_a_weekday_date_in_the_demo_copy_states_its_year(name):
-    assert yearless_cells((DEMO / name).read_text(encoding="utf-8")) == []
+def test_a_semicolon_file_is_read_with_its_delimiter():
+    assert yearless_cells("id;en-US\nL1;Sunday, Nov 29\n") == [("L1", "en-US")]
+
+
+def test_a_windows_1252_file_is_read_with_its_real_encoding():
+    assert demo_text("Sonntag, 29. M\u00e4rz".encode("cp1252")) == "Sonntag, 29. M\u00e4rz"
+
+
+DEMO_FILES = sorted(DEMO.rglob("*.csv"))
+
+
+@pytest.mark.parametrize("path", DEMO_FILES, ids=lambda p: str(p.relative_to(DEMO)))
+def test_a_weekday_date_in_the_demo_copy_states_its_year(path):
+    assert yearless_cells(demo_text(path.read_bytes())) == []
