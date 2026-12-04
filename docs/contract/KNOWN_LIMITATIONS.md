@@ -157,17 +157,27 @@ become limitations or unsure findings, not new parsing rules.
   names weekdays. `de-DE` `Nov 27 - Sunday, Nov 29` /
   `27. November (Freitag) bis Sonntag, 29. November` -> dates: (none) -> `Fri`. Not pinned by
   a test.
-- **A yearless date that passed more than 30 days ago is checked against next year.**
-  `weekday_date_match` reads a line's yearless dates in the year from the run date, or in the
-  year starting 30 days before it; a date further back is next year's in both. With a run
-  date of 2026-11-12, `de-DE` `Sunday, Oct 4` / `Sonntag, 4. Oktober` -> weekday_date_match:
+- **A yearless period that ended more than 30 days ago is read as next year's.**
+  `weekday_date_match` reads a line without a year as the current or coming period, or the one
+  a year earlier if that ended at most 30 days before the run date. With a run date of
+  2026-11-12, `de-DE` `Sunday, Oct 4` / `Sonntag, 4. Oktober` -> weekday_date_match:
   `10/4 Mon` -> `10/4 Sun`.
-- **A weekday that fits only a date from the last 30 days is not flagged.** A line whose dates
-  have no year passes when all its weekdays match the year starting 30 days before the run
-  date, even if they are wrong for the year from the run date. The two years differ only for
-  a date in the 30 days before the run date, so this needs a weekday right for the occurrence
-  just passed and wrong for the one about eleven months away. With a run date of 2026-11-12,
-  `de-DE` `Nov 1` / `Sonntag, 1. November` -> no finding.
+- **A weekday that fits only a period that ended in the last 30 days is not flagged.** A line
+  without a year passes when all its weekdays match the period a year before the current or
+  coming one, if that ended at most 30 days before the run date, even if they are wrong for
+  the coming one. With a run date of 2026-11-12, `de-DE` `Nov 1` / `Sonntag, 1. November` ->
+  no finding.
+- **Dates on one line more than about six months apart may be read in the wrong year.** Every
+  date without a year is pulled into the year that puts it nearest the line's anchor. With a
+  run date of 2026-11-12, `de-DE` `Jan 10 and Sep 1` /
+  `Sonntag, 10. Januar und Mittwoch, 1. September` (right for 2027) -> weekday_date_match:
+  `9/1 Tue` -> `9/1 Wed`, because September 1 is read in 2026, nearer January 10, 2027.
+- **A year stated in the master is applied to a translation that states none,** even if the
+  translation meant another year. With a run date of 2026-11-12, `de-DE` `Nov 8, 2026` /
+  `Montag, 8. November` -> weekday_date_match: `11/8 Sun` -> `11/8 Mon`.
+- **February 29 read in a year without one is not checked.** The date does not exist in that
+  reading, so it gives no row. With a run date of 2026-11-12, `de-DE` `Feb 29` /
+  `Montag, 29. Februar` -> no finding (read in 2027).
 - **An unread date is a certain blocker, not a question.** `de-DE` `Ends Nov 29` /
   `Endet am neunundzwanzigsten November` -> dates: `11/29` -> (none). The unsure tier covers
   prices only; the tool has no signal that a date was written in a form it cannot read. Not

@@ -383,21 +383,37 @@ terms (`Black Friday`, `Cyber Monday`) are not weekdays.
 
 **The dates check.** `dates` reports when the (month, day) multisets differ, or when the
 master names weekdays and the weekday multisets differ. A weekday only the translation adds is
-judged by `weekday_date_match` alone: the weekday must match its date. A date without a year
-is read as its next occurrence from the run date, and a line whose dates have no year also
-passes when all its weekdays match their occurrences in the year starting 30 days before the
-run date (copy written for 2026-11-29 stays quiet on 2026-12-04). One year holds the whole
-line, so a line is never read partly in each. When neither year fits, the rows show the
-weekdays of the next occurrences.
+judged by `weekday_date_match` alone: the weekday must match its date. The dates of a line
+are read as one period, in one calendar:
+- A date with a year is that day. A date without one takes the year (the anchor's, or one
+  either side) that puts it nearest the anchor date; on a tie, the later year. A range across
+  New Year, or dates written in any order, stay together.
+- The anchor is the translation's first date with a year. Without one, it is the master's
+  first date with a year.
+- With no year on either line, the anchor is the translation's first date (with or without a
+  weekday), in the first year in which the line's last date falls on or after the run date:
+  the current or coming period. The line also passes when all its weekdays match the period a
+  year earlier, if that period's last date is at most 30 days before the run date (copy
+  written for 2026-11-29 stays quiet on 2026-12-04).
+- When no reading fits, the rows are those of the first reading (the stated year, or the
+  current or coming period), each with that reading's weekday.
+- A date that does not exist in its year (Feb 29 outside a leap year) gives no row.
 
 - `de-DE` `Ends Monday` / `Endet Dienstag` -> dates: `Mon` -> `Tue`
 - `de-DE` `Ends Sunday, Nov 29` / `Endet Samstag, 29. November` -> dates: `11/29 Sun` ->
   `11/29 Sat`; weekday_date_match: `11/29 Sun` -> `11/29 Sat`
 - `de-DE` `Ends Nov 29` / `Endet Samstag, 29. November` -> weekday_date_match: `11/29 Sun` ->
   `11/29 Sat` (with a run date before 2026-11-29)
-- `de-DE` `Nov 29 and Nov 30` / `Sonntag, 29. November und Dienstag, 30. November` ->
-  weekday_date_match: `11/29 Mon` -> `11/29 Sun` (with a run date of 2026-12-04: Sunday fits
-  2026, Tuesday fits 2027, and no one year fits both)
+- `de-DE` `Nov 1 - Nov 29` / `Montag, 1. November - Sonntag, 29. November` ->
+  weekday_date_match: `11/29 Mon` -> `11/29 Sun` (with a run date of 2026-12-04: the coming
+  period, 2027, has Monday for both dates; the one that ended 5 days ago, 2026, has Sunday for
+  both; Monday fits only the first date in 2027 and Sunday only the second in 2026)
+- `de-DE` `Nov 27 - Dec 6, 2026` / `Freitag, 27. November - Sonntag, 6. Dezember 2026` -> no
+  finding (the stated year reads November 27 in 2026, a Friday)
+- `de-DE` `Nov 29, 2027` / `Sonntag, 29. November` -> weekday_date_match: `11/29 Mon` ->
+  `11/29 Sun` (the master's year: 2027-11-29 is a Monday)
+- `de-DE` `Dec 28 - Jan 10` / `Montag, 28. Dezember - Sonntag, 10. Januar` -> no finding (with
+  a run date of 2026-12-04: 2026-12-28 is a Monday, 2027-01-10 a Sunday)
 
 **An unchanged date is never reported; rows use month and day when the master names no
 weekday.** A weekday the translation adds to a date the master writes without one is judged
