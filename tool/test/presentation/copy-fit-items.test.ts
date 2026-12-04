@@ -34,13 +34,14 @@ describe("copy_fit items sent as JSON strings", () => {
     "7",
     "null",
     asJson(asJson(ITEM)),
+    "\uFEFF" + asJson(ITEM),
   ])("rejects_the_string_%j", (raw) => {
     expect(fitPaths({ items: [raw] })).toEqual(["items.0"]);
   });
 
-  it("strips_a___proto___key_from_the_parsed_object", () => {
+  it("strips_a___proto___key_and_unknown_keys_from_the_parsed_object", () => {
     const raw =
-      '{"__proto__":{"polluted":true},"channel":"email","field":"subject","text":"Hallo"}';
+      '{"__proto__":{"polluted":true},"extra":1,"channel":"email","field":"subject","text":"Hallo"}';
     const parsed = parse({ items: [raw] });
     const item = parsed.success ? parsed.data.items[0] : undefined;
     expect([item, Object.getPrototypeOf(item) === Object.prototype]).toEqual([

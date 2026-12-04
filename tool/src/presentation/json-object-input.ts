@@ -13,8 +13,9 @@ const readable = (value: unknown, maxChars: number): unknown =>
 
 /**
  * `schema`, or a string of at most `maxChars` characters that holds a JSON object for it. A
- * calling model sometimes sends each array element JSON-encoded. Any other string (too long,
- * not JSON, JSON that is not an object) stays a string, which `schema` rejects.
+ * calling model sometimes sends each array element JSON-encoded. Any other string reaches
+ * `schema` unchanged (too long, not JSON) or parsed (JSON that is not an object), and `schema`
+ * rejects it.
  */
 export const objectOrJsonString = <T extends z.ZodObject>(schema: T, maxChars: number) =>
   z.preprocess((value) => readable(value, maxChars), schema);

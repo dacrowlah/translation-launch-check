@@ -2,7 +2,14 @@ import type { Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/main.js";
 import { anAppConfig, startApp, TOKEN } from "../support/app.js";
-import { aBody, discoveryOf, outcome, postTo, type DiscoveredFunction } from "../support/http.js";
+import {
+  aBody,
+  discoveryOf,
+  INVALID_INPUT,
+  outcome,
+  postTo,
+  type DiscoveredFunction,
+} from "../support/http.js";
 import { SwitchableDetector } from "../support/language-detector.js";
 import { RecordingLogger } from "../support/logger.js";
 import { aLogEvent } from "../support/telemetry.js";
@@ -24,7 +31,6 @@ interface Report {
   rules: { version: string };
   locales: { checks: Record<string, string> }[];
 }
-const INVALID = [200, { status: "invalid_input" }];
 const withParams = (patch: Record<string, unknown>) => {
   const body = aBody();
   return { ...body, parameters: { ...body.parameters, ...patch } };
@@ -78,7 +84,7 @@ describe("the tool app", () => {
   it("oversized_input_is_invalid_input_and_does_no_work", async () => {
     const res = await check(aBody({ lines: 51 }));
     expect([await outcome(res), detector.calls, logger.events]).toEqual([
-      INVALID,
+      INVALID_INPUT,
       0,
       [event("invalid_input")],
     ]);
@@ -86,7 +92,7 @@ describe("the tool app", () => {
 
   it.each(BAD_PACKAGES)("rejects_%s_without_work", async (_name, patch) => {
     const res = await check(withParams(patch));
-    expect([await outcome(res), detector.calls]).toEqual([INVALID, 0]);
+    expect([await outcome(res), detector.calls]).toEqual([INVALID_INPUT, 0]);
   });
 
   it("returns_status_ok_with_the_report", async () => {

@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApp, TOKEN } from "../support/app.js";
-import { discoveryOf, outcome, postTo } from "../support/http.js";
+import { discoveryOf, INVALID_INPUT, outcome, postTo } from "../support/http.js";
 
 let server: Server;
 let base = "";
@@ -39,12 +39,12 @@ describe("copy_fit_check over HTTP", () => {
   });
 
   it("answers_invalid_input_for_an_empty_items_array", async () => {
-    expect(await outcome(await fit([]))).toEqual([200, { status: "invalid_input" }]);
+    expect(await outcome(await fit([]))).toEqual(INVALID_INPUT);
   });
 
   it("answers_invalid_input_for_a_pipe_format_string", async () => {
     const res = await fit(["channel: email | field: subject | text: Hallo"]);
-    expect(await outcome(res)).toEqual([200, { status: "invalid_input" }]);
+    expect(await outcome(res)).toEqual(INVALID_INPUT);
   });
 
   it("tells_the_caller_the_element_shape_in_discovery", async () => {

@@ -59,6 +59,9 @@ export const postText = (base: string, path: string, text: string, token: string
 export const postTo = (base: string, path: string, body: unknown, token: string | null) =>
   postText(base, path, JSON.stringify(body), token);
 
+/** The outcome of a call the tool rejected as invalid input. */
+export const INVALID_INPUT: [number, unknown] = [200, { status: "invalid_input" }];
+
 /** [HTTP status, parsed JSON body]. */
 export const outcome = async (res: Response): Promise<[number, unknown]> => [
   res.status,
