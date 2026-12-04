@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { copyFitSchema } from "../../src/presentation/schemas.js";
-import { testRules } from "../support/rules.js";
+import { fitPaths, parseCopyFit as parse } from "../support/schema-paths.js";
 
 const ITEM = { channel: "email", field: "subject", text: "Hallo", master: "Hello" };
 const asJson = (value: unknown) => JSON.stringify(value);
-const parse = (input: unknown) => copyFitSchema(testRules().limits).safeParse(input);
-const pathOf = (issue: { path: PropertyKey[] }): string => issue.path.join(".");
-const fitPaths = (input: unknown): string[] => {
-  const result = parse(input);
-  const issues = result.success ? [] : result.error.issues;
-  return issues.map(pathOf);
+const escapedUnits = (value: string) =>
+  value
+    .split("")
+    .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`)
+    .join("");
+const maximalEscapedItem = () => {
+  const [short, long] = ["\u{1f600}".repeat(40), "\u{1f600}".repeat(1000)].map(escapedUnits);
+  return `{"channel":"${short}","field":"${short}","text":"${long}","master":"${long}"}`;
 };
 const textsOf = (items: { text: string }[]): string[] => items.map((item) => item.text);
 const padded = (length: number) => asJson(ITEM) + " ".repeat(length - asJson(ITEM).length);
@@ -25,12 +26,33 @@ describe("copy_fit items sent as JSON strings", () => {
     expect(parsed.success && textsOf(parsed.data.items)).toEqual(["Hallo", "Hi"]);
   });
 
-  it.each(["channel: email | field: subject | text: Hallo", "{not json", "", "[1]", "7", "null"])(
-    "rejects_the_string_%j",
-    (raw) => {
-      expect(fitPaths({ items: [raw] })).toEqual(["items.0"]);
-    },
-  );
+  it.each([
+    "channel: email | field: subject | text: Hallo",
+    "{not json",
+    "",
+    "[1]",
+    "7",
+    "null",
+    asJson(asJson(ITEM)),
+  ])("rejects_the_string_%j", (raw) => {
+    expect(fitPaths({ items: [raw] })).toEqual(["items.0"]);
+  });
+
+  it("strips_a___proto___key_from_the_parsed_object", () => {
+    const raw =
+      '{"__proto__":{"polluted":true},"channel":"email","field":"subject","text":"Hallo"}';
+    const parsed = parse({ items: [raw] });
+    const item = parsed.success ? parsed.data.items[0] : undefined;
+    expect([item, Object.getPrototypeOf(item) === Object.prototype]).toEqual([
+      { channel: "email", field: "subject", text: "Hallo" },
+      true,
+    ]);
+  });
+
+  it("accepts_a_maximal_item_with_every_code_point_escaped", () => {
+    const raw = maximalEscapedItem();
+    expect([raw.length, fitPaths({ items: [raw] })]).toEqual([25007, []]);
+  });
 
   it("validates_the_parsed_object_like_an_object", () => {
     expect(fitPaths({ items: [asJson({ ...ITEM, text: "t".repeat(1001) })] })).toEqual([

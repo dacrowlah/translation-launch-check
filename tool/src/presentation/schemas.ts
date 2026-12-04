@@ -39,7 +39,11 @@ const itemShape = (limits: Limits) => ({
   master: text(limits).exactOptional(),
 });
 
-/** Longest JSON string for one item: four texts, each code point at worst two \uXXXX escapes. */
+/**
+ * Cap on one item's JSON string: compact or 2-space JSON of a maximal item, every code point
+ * escaped, fits. A maximal item is the four string fields, each code point at worst two
+ * \uXXXX escapes.
+ */
 const ESCAPED_CODE_POINT = 12;
 const ITEM_JSON_OVERHEAD = 64;
 const itemJsonMax = (limits: Limits): number =>

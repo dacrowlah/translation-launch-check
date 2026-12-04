@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { z } from "zod";
 import type { Rules } from "../../src/domain/rules.js";
-import { copyFitSchema, localizationSchema } from "../../src/presentation/schemas.js";
+import { localizationSchema } from "../../src/presentation/schemas.js";
 import { testRules } from "../support/rules.js";
+import { fitPaths, pathsOf } from "../support/schema-paths.js";
 
 const TARGETS = ["de-DE", "fr-FR", "ja-JP", "en-GB", "de-CH", "it-IT"];
 const EMOJI = "\u{1f600}";
@@ -22,13 +22,8 @@ const lines = (count: number, patch: Record<string, string> = {}) =>
 const items = (count: number, patch: Record<string, string> = {}) =>
   Array.from({ length: count }, () => ({ channel: "email", field: "body", text: "x", ...patch }));
 
-const issuePaths = (error: z.ZodError): string[] => error.issues.map((i) => i.path.join("."));
-const pathsOf = (result: z.ZodSafeParseResult<unknown>): string[] =>
-  result.success ? [] : issuePaths(result.error);
 const paths = (input: unknown, rules: Rules = testRules()): string[] =>
   pathsOf(localizationSchema(rules).safeParse(input));
-const fitPaths = (input: unknown): string[] =>
-  pathsOf(copyFitSchema(testRules().limits).safeParse(input));
 const OK = { "en-US": "a", "de-DE": "b" };
 
 describe("localizationSchema", () => {
