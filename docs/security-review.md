@@ -30,7 +30,7 @@ All hold unless noted.
 - **No echo.** Responses never echo a header or a secret.
 - **Input.** Every request is validated with zod, with size bounds on lines, locales and
   cells. The request body is limited to 256 KB. An `items` element string is `JSON.parse`d
-  only up to the 25024-character cap, and zod strips `__proto__` and unknown keys from the
+  only up to the 25024 UTF-16 code unit cap (string length), and zod strips `__proto__` and unknown keys from the
   result.
 - **Errors.** Responses carry status tokens only. Handlers never throw; a malformed or
   oversized body gets `invalid_request`, a defect gets `internal_error`.

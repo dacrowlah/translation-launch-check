@@ -35,8 +35,25 @@ describe("copy_fit items sent as JSON strings", () => {
     "null",
     asJson(asJson(ITEM)),
     "\uFEFF" + asJson(ITEM),
+    asJson([ITEM]),
   ])("rejects_the_string_%j", (raw) => {
     expect(fitPaths({ items: [raw] })).toEqual(["items.0"]);
+  });
+
+  it("rejects_a_json_string_with_a_number_field_at_that_field", () => {
+    const raw = '{"channel":1,"field":"subject","text":"Hallo","master":"Hello"}';
+    expect([fitPaths({ items: [raw] }), fitPaths({ items: [{ ...ITEM, channel: 1 }] })]).toEqual([
+      ["items.0.channel"],
+      ["items.0.channel"],
+    ]);
+  });
+
+  it("rejects_a_json_string_with_a_null_master_at_that_field", () => {
+    const raw = '{"channel":"email","field":"subject","text":"Hallo","master":null}';
+    expect([fitPaths({ items: [raw] }), fitPaths({ items: [{ ...ITEM, master: null }] })]).toEqual([
+      ["items.0.master"],
+      ["items.0.master"],
+    ]);
   });
 
   it("strips_a___proto___key_and_unknown_keys_from_the_parsed_object", () => {
