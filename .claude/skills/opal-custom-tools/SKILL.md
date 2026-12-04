@@ -117,6 +117,11 @@ export default app;
   Only `"interactive"` was seen; the SDK also knows `"headless"` (S).
 - **Parameters arrive natively typed** (number, boolean, array, object) - not as strings
   (an older doc says strings). Validate types and ranges anyway: the SDK doesn't.
+- **A calling agent may JSON-encode each array element** (seen with `copy_fit_check`: `items`
+  arrived as strings holding objects, because discovery advertised only `array`). Describe the
+  element shape in the parameter description, and accept a string holding a JSON object where
+  an agent calls the tool (`objectOrJsonString` in `src/presentation/json-object-input.ts`,
+  with a length cap); every other string stays `invalid_input`.
 
 ## Register, then keep in sync (V)
 1. Deploy; check `curl https://<host>/discovery` and a tool call with the bearer.
