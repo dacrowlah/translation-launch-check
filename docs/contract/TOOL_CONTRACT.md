@@ -170,7 +170,7 @@ Checks and default severities (the 24 check ids; severities come from `severitie
 | `currency_amount` | A currency amount differs (same currency) | blocker |
 | `currency_code` | The currency differs from the master ("confirm local price"), or the master's price is not found (unsure) | warning |
 | `dates` | A date (month, day) differs, or a weekday the master names differs | blocker |
-| `weekday_date_match` | A weekday does not match its date (a date without a year: its next occurrence from the run date) | warning |
+| `weekday_date_match` | A weekday does not match its date (a date without a year: its next occurrence from the run date, or its last occurrence if that was at most 30 days before the run date) | warning |
 | `merge_tags` | Merge tags differ by name: missing, renamed or extra | blocker |
 | `url_params` | A URL is missing, its host differs, or a query parameter differs | blocker |
 | `url_path` | A URL path differs (localized path) | info |

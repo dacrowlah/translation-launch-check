@@ -384,7 +384,9 @@ terms (`Black Friday`, `Cyber Monday`) are not weekdays.
 **The dates check.** `dates` reports when the (month, day) multisets differ, or when the
 master names weekdays and the weekday multisets differ. A weekday only the translation adds is
 judged by `weekday_date_match` alone: the weekday must match the date's next occurrence from
-the run date.
+the run date. A date without a year also passes when the weekday matches its last occurrence
+before the run date, if that was at most 30 days back (copy written for 2026-11-29 stays
+quiet on 2026-12-04). When neither matches, the row shows the weekday of the next occurrence.
 
 - `de-DE` `Ends Monday` / `Endet Dienstag` -> dates: `Mon` -> `Tue`
 - `de-DE` `Ends Sunday, Nov 29` / `Endet Samstag, 29. November` -> dates: `11/29 Sun` ->
