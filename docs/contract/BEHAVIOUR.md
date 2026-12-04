@@ -383,16 +383,21 @@ terms (`Black Friday`, `Cyber Monday`) are not weekdays.
 
 **The dates check.** `dates` reports when the (month, day) multisets differ, or when the
 master names weekdays and the weekday multisets differ. A weekday only the translation adds is
-judged by `weekday_date_match` alone: the weekday must match the date's next occurrence from
-the run date. A date without a year also passes when the weekday matches its last occurrence
-before the run date, if that was at most 30 days back (copy written for 2026-11-29 stays
-quiet on 2026-12-04). When neither matches, the row shows the weekday of the next occurrence.
+judged by `weekday_date_match` alone: the weekday must match its date. A date without a year
+is read as its next occurrence from the run date, and a line whose dates have no year also
+passes when all its weekdays match their occurrences in the year starting 30 days before the
+run date (copy written for 2026-11-29 stays quiet on 2026-12-04). One year holds the whole
+line, so a line is never read partly in each. When neither year fits, the rows show the
+weekdays of the next occurrences.
 
 - `de-DE` `Ends Monday` / `Endet Dienstag` -> dates: `Mon` -> `Tue`
 - `de-DE` `Ends Sunday, Nov 29` / `Endet Samstag, 29. November` -> dates: `11/29 Sun` ->
   `11/29 Sat`; weekday_date_match: `11/29 Sun` -> `11/29 Sat`
 - `de-DE` `Ends Nov 29` / `Endet Samstag, 29. November` -> weekday_date_match: `11/29 Sun` ->
   `11/29 Sat` (with a run date before 2026-11-29)
+- `de-DE` `Nov 29 and Nov 30` / `Sonntag, 29. November und Dienstag, 30. November` ->
+  weekday_date_match: `11/29 Mon` -> `11/29 Sun` (with a run date of 2026-12-04: Sunday fits
+  2026, Tuesday fits 2027, and no one year fits both)
 
 **An unchanged date is never reported; rows use month and day when the master names no
 weekday.** A weekday the translation adds to a date the master writes without one is judged
