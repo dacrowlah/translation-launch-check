@@ -9,6 +9,8 @@ import json
 import re
 from pathlib import Path
 
+from _csv_package import DELIMITERS, strip_bom
+
 CALENDAR = json.loads(
     (Path(__file__).parents[2] / "tool" / "config" / "rules.json").read_text(encoding="utf-8")
 )["calendar"]
@@ -53,7 +55,7 @@ def date_forms(lang):
 def japanese_patterns():
     names = alternation(CALENDAR["weekdays"]["ja"])
     after = "|".join(f.replace("{name}", f"(?:{names})") for f in CALENDAR["weekday_after"]["ja"])
-    return [rf"{form}\s*(?:{after})" for form in date_forms("ja")]
+    return [rf"{form}\s*(?:{after})" for form in date_forms("ja") + NUMERIC_FORMS]
 
 
 def weekday_date_patterns():
@@ -79,9 +81,20 @@ def yearless_weekday_dates(cell):
     ]
 
 
+def demo_text(raw):
+    """A demo file's text as the workflow reads it: UTF-8 (BOM stripped), else the
+    Windows-1252 text Mark's chat converts an attachment to. The sender refuses such a file
+    and chat refuses the lossy ones; they are scanned anyway, undecodable bytes replaced."""
+    try:
+        return strip_bom(raw.decode("utf-8"))
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", errors="replace")
+
+
 def yearless_cells(text):
     """The (line id, column) of each cell of a CSV that has a yearless weekday date."""
-    rows = list(csv.reader(io.StringIO(text)))
+    delimiter = max(DELIMITERS, key=text.split("\n", 1)[0].count)  # as the parser sniffs
+    rows = list(csv.reader(io.StringIO(text), delimiter=delimiter))
     return [
         (row[0], rows[0][i])
         for row in rows[1:]
