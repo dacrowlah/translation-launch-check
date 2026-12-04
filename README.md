@@ -174,7 +174,7 @@ See the [Mark setup guide](mark/README.md) for import instructions and the
 
 | Tool | Used for |
 |---|---|
-| `create_canvas` | the report canvas: findings, back-translations, suggested fixes |
+| `create_canvas` | the report canvas: findings, back-translations, suggested fixes, the corrected-file link |
 | `write_content_to_file` | the corrected CSV, linked from the chat reply and the canvas |
 | `send_email` | the report to the QA inbox, on webhook runs only |
 

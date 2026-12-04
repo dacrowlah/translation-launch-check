@@ -70,11 +70,11 @@ def _email_note(scores, emailed):
 def _delivered(scores, fixes, place):
     """The chat reply in Markdown; the QA-inbox email in plain text, from the same assembly."""
     corrected = corrected_file(scores, fixes, place["run_key"])  # first: the canvas links it
-    links = {"canvas": _canvas(scores, fixes, place, corrected), "corrected": corrected}
+    canvas = _canvas(scores, fixes, place, corrected)
+    links = {"canvas": canvas, "corrected": corrected}
     text = message(scores, fixes, links, MARKDOWN)
     emailed = _emailed(scores, message(scores, fixes, links, PLAIN))
-    reply = text + _email_note(scores, emailed)
-    return _answer(reply, links["canvas"]["url"], emailed, scores["outcome"])
+    return _answer(text + _email_note(scores, emailed), canvas["url"], emailed, scores["outcome"])
 
 
 def _scores(input_, ctx):

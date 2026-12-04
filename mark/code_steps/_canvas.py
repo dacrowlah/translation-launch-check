@@ -4,6 +4,7 @@ same rule, rules version and footer as the chat reply. Between the overall secti
 languages: the corrected file's line, from the chat reply's own template. Every value from
 the file, the tool or a model goes through cell(), which builds on md_text(): Markdown and
 HTML render as text, "|" can't break a table, and format and control characters are removed.
+The one exception is the download link, gated in _platform and rendered as in the chat reply.
 Nothing here raises."""
 
 from _finding_text import length_value
@@ -114,11 +115,13 @@ def _locale_section(scored, fixes):
     return _locale_head(scored) + parts + _back_translation_part(scored)
 
 
-def render(scores, fixes, run_time, corrected=None):
-    """corrected: corrected_file()'s result (None when no fix passed)."""
+def render(scores, fixes, run_time, file=None):
+    """file: corrected_file()'s result (None when no fix passed)."""
     title = CANVAS["title"].format(campaign=cell(scores["campaign"]))
     head = [title, "", overall_line(scores), "", CANVAS["run"].format(run_time=run_time)]
-    download = corrected_section(corrected, MARKDOWN)  # the chat reply's lines, same link style
+    # the failed write has its own line: here the fixes are below it, not above
+    failed = file and not file["url"]
+    download = [CANVAS["write_failed"]] if failed else corrected_section(file, MARKDOWN)
     locales = [_locale_section(scored, fixes) for scored in scores["locales"]]
     closing = [[line] for line in closing_lines(scores)]  # one paragraph each, as in the chat
     return "\n\n".join(

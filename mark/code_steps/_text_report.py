@@ -97,4 +97,7 @@ CANVAS = {
     "lines_rule": "|---|---|---|---|---|---|---|",
     "back_translation": "### Back-translation",
     "no_back_translation": "No back-translation.",
+    "write_failed": (
+        "The corrected file couldn't be saved; apply the suggested fixes below by hand."
+    ),
 }
