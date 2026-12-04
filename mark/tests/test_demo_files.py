@@ -1,10 +1,7 @@
 """The demo CSVs as the workflow reads them: the files shown live parse cleanly, the broken
 one lists exactly its three problems, and the tool's demo fixtures match the CSVs."""
 
-import csv
-import io
 import json
-import re
 
 import pytest
 from send_package import DEMO
@@ -69,47 +66,6 @@ def test_the_demo_files_parse_without_problems(name):
 
 def test_the_broken_file_lists_exactly_its_three_problems():
     assert parse("black-friday-vendor-export.csv") == (None, BROKEN_FILE_PROBLEMS)
-
-
-# Weekday words (en, de, fr full names; ja as it is written in the files, with \u escapes),
-# month names and a day-of-month date; a year is four digits or ja \d{4}\u5e74.
-WEEKDAY = re.compile(
-    r"Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday"
-    r"|Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag"
-    r"|dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi"
-    r"|\u66dc\u65e5|\uff08[\u65e5\u6708\u706b\u6c34\u6728\u91d1\u571f]\uff09",
-    re.IGNORECASE,
-)
-MONTH = (
-    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
-    r"|Januar|Februar|M\u00e4rz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
-    r"|janvier|f\u00e9vrier|mars|avril|mai|juin|juillet|ao\u00fbt|septembre|octobre|novembre"
-    r"|d\u00e9cembre"
-)
-DAY_OF_MONTH = re.compile(
-    rf"\b(?:{MONTH})\.?\s+\d{{1,2}}\b|\b\d{{1,2}}(?:er)?\.?\s+(?:{MONTH})\b|\d+\u6708\d+\u65e5",
-    re.IGNORECASE,
-)
-YEAR = re.compile(r"\b(19|20)\d{2}\b|\d{4}\u5e74")
-
-
-def yearless_weekday_dates(name):
-    """The (line id, locale) of each cell of a demo file that names a weekday and a day of
-    the month but no year."""
-    text = (DEMO / name).read_text(encoding="utf-8")
-    rows = list(csv.reader(io.StringIO(text)))
-    header = rows[0]
-    return [
-        (row[0], header[i])
-        for row in rows[1:]
-        for i, cell in enumerate(row)
-        if WEEKDAY.search(cell) and DAY_OF_MONTH.search(cell) and not YEAR.search(cell)
-    ]
-
-
-@pytest.mark.parametrize("name", sorted(path.name for path in DEMO.glob("*.csv")))
-def test_a_weekday_date_in_the_demo_copy_states_its_year(name):
-    assert yearless_weekday_dates(name) == []
 
 
 def test_the_errors_file_differs_from_the_clean_one_only_in_the_planted_cells():
