@@ -37,7 +37,8 @@ src/presentation/                 opal-tools-sdk registrations: tool-definition.
                                   (definitions, per-service registration, routes),
                                   schemas.ts, localization-check-tool.ts,
                                   copy-fit-check-tool.ts, safe-handler.ts (validate, run,
-                                  status token, one log event)
+                                  status token, one log event), json-object-input.ts (an
+                                  array element as an object or a JSON string of one)
 src/main.ts                       composition root: createApp(config); loads rules.json, wires
                                   adapters into use cases, mounts the route allow-list, body
                                   parser and tools, silences the console
@@ -55,6 +56,10 @@ Import rules (enforced by lint and the architecture test; section 5):
 | `src/main.ts`           | everything in `src/` and `config/`                                                                                              |
 | `api/index.ts`          | `src/main.ts` only                                                                                                              |
 | `test/**`               | the layer under test, plus `test/support/**`. Fakes import only domain and ports                                                |
+
+Two test-support files are exceptions: `test/support/rules.ts` may import infrastructure
+(it runs the real rules parser), and `test/support/schema-paths.ts` may import presentation
+(it runs the real copy_fit schema).
 
 Ports live in `src/domain/ports/`. A port used by exactly one use case may live beside that
 use case in `src/application/`.

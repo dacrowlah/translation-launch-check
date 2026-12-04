@@ -142,7 +142,7 @@ export default defineConfig([
     rules: { [FORBID]: forbidNoZodPaths(reach("presentation")) },
   },
   {
-    // fitPaths() runs the real copyFitSchema, as schemas.test.ts and copy-fit-items.test.ts do.
+    // fitPaths() and parseCopyFit() run the real copyFitSchema for schemas.test.ts and copy-fit-items.test.ts.
     files: ["test/support/schema-paths.ts"],
     rules: { [FORBID]: forbidNoZodPaths(reach("infrastructure")) },
   },
