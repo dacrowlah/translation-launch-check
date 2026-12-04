@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startApp, TOKEN } from "../support/app.js";
-import { discoveryOf, outcome, postText, postTo, send } from "../support/http.js";
+import { discoveryOf, INVALID_INPUT, outcome, postText, postTo, send } from "../support/http.js";
 import { RecordingLogger } from "../support/logger.js";
 
 const logger = new RecordingLogger();
@@ -47,7 +47,7 @@ describe("transport", () => {
 
   it("a_body_of_exactly_256_kb_is_parsed_and_validated", async () => {
     const res = await postText(base, COPY_FIT, padded(LIMIT_BYTES), TOKEN);
-    expect(await outcome(res)).toEqual([200, { status: "invalid_input" }]);
+    expect(await outcome(res)).toEqual(INVALID_INPUT);
   });
 
   it("a_body_one_byte_over_256_kb_is_invalid_request", async () => {
