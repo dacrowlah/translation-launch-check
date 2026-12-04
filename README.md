@@ -110,7 +110,7 @@ Outputs:
 | Output | Chat run | Webhook run |
 |---|---|---|
 | Chat reply: overall verdict, per-locale summary, links | yes | in the run log only |
-| Canvas: every finding, back-translations, suggested fixes | yes | yes |
+| Canvas: every finding, back-translations, suggested fixes, and the corrected-file link | yes | yes |
 | Corrected CSV with accepted fixes applied | when a fix passed | when a fix passed |
 | Email to the QA inbox (plain text) | no | yes |
 
@@ -175,7 +175,7 @@ See the [Mark setup guide](mark/README.md) for import instructions and the
 | Tool | Used for |
 |---|---|
 | `create_canvas` | the report canvas: findings, back-translations, suggested fixes |
-| `write_content_to_file` | the corrected CSV, linked from the chat reply |
+| `write_content_to_file` | the corrected CSV, linked from the chat reply and the canvas |
 | `send_email` | the report to the QA inbox, on webhook runs only |
 
 **The custom tool** (`tool/`, TypeScript on Vercel) uses `tool/config/rules.json` for rule

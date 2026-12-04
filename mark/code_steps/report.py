@@ -1,7 +1,7 @@
 """Step "Write and send the report": reads scores.json (bound to verdict_checksum), re-checks
 the suggested fixes with one localization_check call, writes the corrected file when a fix
-passed, saves the canvas, emails the QA inbox when the run has one (allow-list enforced in
-code), and returns the final message.
+passed, saves the canvas (which links it), emails the QA inbox when the run has one
+(allow-list enforced in code), and returns the final message.
 
 Inputs (Automatic): run_key and verdict_checksum from "Score each language", and on the fix
 path fixes (Translation Fix Suggestions' output: {fixes: [{locale, line_id, suggested_text,
@@ -44,11 +44,11 @@ def _unreadable():
     return _answer(text, None, False, "check_incomplete")
 
 
-def _canvas(scores, fixes, place):
+def _canvas(scores, fixes, place, corrected):
     run_time = place["now"]().strftime(RUN_TIME)
     named = {"campaign": clean_campaign(scores["campaign"]), "run_time": run_time}
     name = REPORT["canvas_name"].format(**named, key=place["run_key"][:6])
-    return {"name": name, "url": create_canvas(name, render(scores, fixes, run_time))}
+    return {"name": name, "url": create_canvas(name, render(scores, fixes, run_time, corrected))}
 
 
 def _subject(scores):
@@ -69,11 +69,12 @@ def _email_note(scores, emailed):
 
 def _delivered(scores, fixes, place):
     """The chat reply in Markdown; the QA-inbox email in plain text, from the same assembly."""
-    canvas = _canvas(scores, fixes, place)
-    links = {"canvas": canvas, "corrected": corrected_file(scores, fixes, place["run_key"])}
+    corrected = corrected_file(scores, fixes, place["run_key"])  # first: the canvas links it
+    links = {"canvas": _canvas(scores, fixes, place, corrected), "corrected": corrected}
     text = message(scores, fixes, links, MARKDOWN)
     emailed = _emailed(scores, message(scores, fixes, links, PLAIN))
-    return _answer(text + _email_note(scores, emailed), canvas["url"], emailed, scores["outcome"])
+    reply = text + _email_note(scores, emailed)
+    return _answer(reply, links["canvas"]["url"], emailed, scores["outcome"])
 
 
 def _scores(input_, ctx):
