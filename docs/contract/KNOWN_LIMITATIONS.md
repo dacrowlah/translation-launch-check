@@ -158,13 +158,16 @@ become limitations or unsure findings, not new parsing rules.
   `27. November (Freitag) bis Sonntag, 29. November` -> dates: (none) -> `Fri`. Not pinned by
   a test.
 - **A yearless date that passed more than 30 days ago is checked against next year.**
-  `weekday_date_match` accepts the weekday of the date's last occurrence only up to 30 days
-  back. With a run date of 2026-11-12, `de-DE` `Sunday, Oct 4` / `Sonntag, 4. Oktober` ->
-  weekday_date_match: `10/4 Mon` -> `10/4 Sun`.
-- **A weekday that fits only a date from the last 30 days is not flagged.** When the upcoming
-  occurrence is about eleven months away, a weekday right for the occurrence just passed but
-  wrong for the upcoming one is accepted. With a run date of 2026-11-12, `de-DE` `Nov 1` /
-  `Sonntag, 1. November` -> (none).
+  `weekday_date_match` reads a line's yearless dates in the year from the run date, or in the
+  year starting 30 days before it; a date further back is next year's in both. With a run
+  date of 2026-11-12, `de-DE` `Sunday, Oct 4` / `Sonntag, 4. Oktober` -> weekday_date_match:
+  `10/4 Mon` -> `10/4 Sun`.
+- **A weekday that fits only a date from the last 30 days is not flagged.** A line whose dates
+  have no year passes when all its weekdays match the year starting 30 days before the run
+  date, even if they are wrong for the year from the run date. The two years differ only for
+  a date in the 30 days before the run date, so this needs a weekday right for the occurrence
+  just passed and wrong for the one about eleven months away. With a run date of 2026-11-12,
+  `de-DE` `Nov 1` / `Sonntag, 1. November` -> no finding.
 - **An unread date is a certain blocker, not a question.** `de-DE` `Ends Nov 29` /
   `Endet am neunundzwanzigsten November` -> dates: `11/29` -> (none). The unsure tier covers
   prices only; the tool has no signal that a date was written in a form it cannot read. Not
