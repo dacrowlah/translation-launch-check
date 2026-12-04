@@ -1,5 +1,6 @@
 const DAY_MS = 86_400_000;
 const LOOKAHEAD_YEARS = 8;
+const RECENT_DAYS = 30;
 
 const parts = (iso: string): [number, number, number] => {
   const [year = 0, month = 1, day = 1] = iso.split("-").map(Number);
@@ -34,4 +35,20 @@ export const nextOccurrence = (month: number, day: number, today: string): strin
   const years = Array.from({ length: LOOKAHEAD_YEARS }, (_, i) => first + i);
   const found = years.find((year) => occursIn(year, month, day, today));
   return found === undefined ? null : iso(found, month, day);
+};
+
+const daysBack = (iso: string, today: string): number =>
+  epochDays(...parts(today)) - epochDays(...parts(iso));
+
+/** The last date before today on this month and day, this year or last; null when none. */
+const lastBefore = (month: number, day: number, today: string): string | null => {
+  const year = parts(today)[0];
+  const dates = [year, year - 1].map((y) => isoDate(y, month, day));
+  return dates.find((d) => d !== null && d < today) ?? null;
+};
+
+/** The last date before today on this month and day, if it is at most RECENT_DAYS back; else null. */
+export const recentOccurrence = (month: number, day: number, today: string): string | null => {
+  const past = lastBefore(month, day, today);
+  return past !== null && daysBack(past, today) <= RECENT_DAYS ? past : null;
 };

@@ -105,7 +105,8 @@
       "Pop-up shop: Saturday, Dec 5 and Dec 6",
       "\u30dd\u30c3\u30d7\u30a2\u30c3\u30d7\u30b7\u30e7\u30c3\u30d7\uff1a12\u67085\u65e5\uff08\u571f\uff09\u30fb6\u65e5\uff08\u65e5\uff09",
       []
-    ]
+    ],
+    ["de-DE", "Sunday, Nov 1", "Sonntag, 1. November", []]
   ],
   "a_two_day_list_kept_by_the_translation_has_no_finding": [
     [
@@ -190,7 +191,8 @@
       "Fri, Nov 27 - Nov 30",
       "11\u670827\u65e5\uff08\u91d1\uff09\uff5e30\u65e5\uff08\u706b\uff09",
       [["weekday_date_match", "11/30 Mon", "11/30 Tue"]]
-    ]
+    ],
+    ["de-DE", "Nov 1", "Dienstag, 1. November", [["weekday_date_match", "11/1 Mon", "11/1 Tue"]]]
   ],
   "known_limitation_a_cross_month_japanese_range_with_weekdays_is_unread": [
     [
@@ -202,5 +204,16 @@
         ["dates", "12/3 Thu", "Thu"]
       ]
     ]
+  ],
+  "known_limitation_a_yearless_date_passed_over_30_days_ago_is_checked_against_next_year": [
+    [
+      "de-DE",
+      "Sunday, Oct 4",
+      "Sonntag, 4. Oktober",
+      [["weekday_date_match", "10/4 Mon", "10/4 Sun"]]
+    ]
+  ],
+  "known_limitation_a_weekday_right_only_for_a_date_from_the_last_30_days_is_not_flagged": [
+    ["de-DE", "Nov 1", "Sonntag, 1. November", []]
   ]
 }
