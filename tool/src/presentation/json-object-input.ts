@@ -16,5 +16,5 @@ const readable = (value: unknown, maxChars: number): unknown =>
  * calling model sometimes sends each array element JSON-encoded. Any other string (too long,
  * not JSON, JSON that is not an object) stays a string, which `schema` rejects.
  */
-export const objectOrJsonString = <T extends z.ZodType>(schema: T, maxChars: number) =>
+export const objectOrJsonString = <T extends z.ZodObject>(schema: T, maxChars: number) =>
   z.preprocess((value) => readable(value, maxChars), schema);

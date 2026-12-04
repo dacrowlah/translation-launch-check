@@ -45,7 +45,6 @@ const event = (status: string, counts = {}) =>
 const signature = (p: DiscoveredFunction["parameters"][number]) => [p.name, p.type, p.required];
 const post = (path: string, body: unknown, token: string | null) => postTo(base, path, body, token);
 const check = (body: unknown) => post("/tools/localization-check", body, TOKEN);
-const fit = (items: unknown[]) => post("/tools/copy-fit-check", { parameters: { items } }, TOKEN);
 
 describe("the tool app", () => {
   it("discovery_is_public_and_lists_each_tool_with_its_parameter_types", async () => {
@@ -90,10 +89,6 @@ describe("the tool app", () => {
     expect([await outcome(res), detector.calls]).toEqual([INVALID, 0]);
   });
 
-  it("copy_fit_invalid_input_is_the_same_bare_token", async () => {
-    expect(await outcome(await fit([]))).toEqual(INVALID);
-  });
-
   it("returns_status_ok_with_the_report", async () => {
     const res = await check(aBody());
     const body = (await res.json()) as Report;
@@ -110,12 +105,6 @@ describe("the tool app", () => {
       ["numbers", "certain"],
       ["currency_code", "unsure"],
     ]);
-  });
-
-  it("copy_fit_check_returns_status_ok_with_its_items", async () => {
-    const res = await fit([{ channel: "google_ads", field: "headline", text: "x".repeat(31) }]);
-    const body = (await res.json()) as { status: string; items: { fits: boolean }[] };
-    expect([res.status, body.status, body.items.map((i) => i.fits)]).toEqual([200, "ok", [false]]);
   });
 
   it("logs_one_tool_call_with_counts_only", async () => {

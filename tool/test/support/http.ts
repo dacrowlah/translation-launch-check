@@ -68,7 +68,12 @@ export const outcome = async (res: Response): Promise<[number, unknown]> => [
 export interface DiscoveredFunction {
   readonly name: string;
   readonly description: string;
-  readonly parameters: readonly { name: string; type: string; required: boolean }[];
+  readonly parameters: readonly {
+    name: string;
+    type: string;
+    required: boolean;
+    description: string;
+  }[];
 }
 
 /** The functions GET /discovery lists (no token: discovery is public). */
