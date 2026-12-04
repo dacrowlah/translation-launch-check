@@ -157,6 +157,14 @@ become limitations or unsure findings, not new parsing rules.
   names weekdays. `de-DE` `Nov 27 - Sunday, Nov 29` /
   `27. November (Freitag) bis Sonntag, 29. November` -> dates: (none) -> `Fri`. Not pinned by
   a test.
+- **A yearless date that passed more than 30 days ago is checked against next year.**
+  `weekday_date_match` accepts the weekday of the date's last occurrence only up to 30 days
+  back. With a run date of 2026-11-12, `de-DE` `Sunday, Oct 4` / `Sonntag, 4. Oktober` ->
+  weekday_date_match: `10/4 Mon` -> `10/4 Sun`.
+- **A weekday that fits only a date from the last 30 days is not flagged.** When the upcoming
+  occurrence is about eleven months away, a weekday right for the occurrence just passed but
+  wrong for the upcoming one is accepted. With a run date of 2026-11-12, `de-DE` `Nov 1` /
+  `Sonntag, 1. November` -> (none).
 - **An unread date is a certain blocker, not a question.** `de-DE` `Ends Nov 29` /
   `Endet am neunundzwanzigsten November` -> dates: `11/29` -> (none). The unsure tier covers
   prices only; the tool has no signal that a date was written in a form it cannot read. Not
