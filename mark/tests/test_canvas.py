@@ -73,3 +73,41 @@ def test_needs_a_human_look_comes_first_with_the_back_translation(fake_tools, tm
 def test_lines_show_the_fix_and_its_recheck_and_copy_cant_break_the_table(fake_tools, tmp_path):
     text = render(scores_for(fake_tools, tmp_path, {}), [FIX], "t")
     assert LINE_ROW in text and "### Back-translation\n> \\[L1\\] Up to 30% off jackets" in text
+
+
+CORRECTED_URL = "https://files.example.test/dl/1"
+SECOND_SECTION = "\n\n## de-DE: "
+
+
+def canvas_with(fake_tools, tmp_path, corrected):
+    scores = scores_for(fake_tools, tmp_path, {})
+    return render(scores, [], "2026-11-12 09:30 UTC", corrected)
+
+
+def test_the_canvas_shows_the_corrected_file_link_before_the_languages(fake_tools, tmp_path):
+    corrected = {"url": CORRECTED_URL, "applied": 2, "open": 1}
+    text = canvas_with(fake_tools, tmp_path, corrected)
+    line = f"Corrected file (2 fixes applied, re-checked): [Download]({CORRECTED_URL})\n"
+    assert text.startswith(HEAD + line + "1 line still needs a person." + SECOND_SECTION)
+
+
+def test_one_fix_and_nothing_left_for_a_person(fake_tools, tmp_path):
+    corrected = {"url": CORRECTED_URL, "applied": 1, "open": 0}
+    text = canvas_with(fake_tools, tmp_path, corrected)
+    line = f"Corrected file (1 fix applied, re-checked): [Download]({CORRECTED_URL})"
+    assert text.startswith(HEAD + line + SECOND_SECTION)
+
+
+def test_a_failed_write_is_one_line_in_the_canvas(fake_tools, tmp_path):
+    corrected = {"url": None, "applied": 1, "open": 0}
+    text = canvas_with(fake_tools, tmp_path, corrected)
+    failed = "The corrected file couldn't be saved; apply the fixes above by hand."
+    assert text.startswith(HEAD + failed + SECOND_SECTION) and "Download" not in text
+
+
+def test_no_passing_fix_leaves_the_canvas_without_a_corrected_line(fake_tools, tmp_path):
+    scores = scores_for(fake_tools, tmp_path, {})
+    assert render(scores, [], "2026-11-12 09:30 UTC", None) == render(
+        scores, [], "2026-11-12 09:30 UTC"
+    )
+    assert "orrected file" not in render(scores, [], "t", None)
