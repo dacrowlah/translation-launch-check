@@ -11,16 +11,18 @@ import {
   UK_CH_FINDINGS,
   UK_CH_FIXES,
 } from "../support/demo-expectations.js";
-import { testRules } from "../support/rules.js";
 import { asAnswers, demo, fixes, lineOf, outcome, ruleAnswers } from "../support/demo-harness.js";
+import { testRules } from "../support/rules.js";
 
+// Through the real use case: the real rules, the real language detector and the fake clock.
 const detector = new EldLanguageDetector();
 
 const run = (stem: string, runDate: string): LocalizationReport =>
   checkLocalization(demo(stem), { rules: testRules(), clock: new FakeClock(runDate), detector });
 
-// A later run date: the demo must read the same on it, or a yearless weekday date hides in the copy.
-const LATER_RUN_DATE = "2027-06-01";
+// A later run date, chosen so every yearless date resolves to a different year than at FAKE_NOW
+// (2026-11-12): its weekday changes, so a yearless weekday date in the copy shows up as a diff.
+const LATER_RUN_DATE = "2028-03-01";
 
 const atEachRunDate = it.each([FAKE_NOW, LATER_RUN_DATE]);
 

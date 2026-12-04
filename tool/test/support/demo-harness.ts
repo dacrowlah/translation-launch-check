@@ -8,8 +8,7 @@ import type {
 } from "../../src/domain/types.js";
 
 /**
- * The demo files the owner runs live, through the real use case: the real rules, the real
- * language detector and the fake clock. The packages are the CSVs as the workflow parses
+ * The demo files the owner runs live. The packages are the CSVs as the workflow parses
  * them (`python scripts/write_demo_fixtures.py`; mark/tests pins them as current).
  */
 const readJson = <T>(path: string): T =>
