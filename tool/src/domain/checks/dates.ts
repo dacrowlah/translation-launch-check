@@ -1,5 +1,5 @@
 import type { CheckResult } from "../types.js";
-import { isoDate, nextOccurrence, recentStart, weekdayOf } from "../tokens/calendar.js";
+import { isoDate, weekdayOf } from "../tokens/calendar.js";
 import type { DateToken } from "../tokens/dates.js";
 import type { Tokens } from "../tokens/tokenize.js";
 import {
@@ -10,6 +10,7 @@ import {
   type Row,
   type Spec,
 } from "./compare.js";
+import { readings, type YearOf } from "./line-years.js";
 
 export const DATES_DETAIL = "A date or weekday differs from the master.";
 export const WEEKDAY_DETAIL = "The weekday doesn't match the date.";
@@ -28,39 +29,23 @@ const labels = (tokens: Tokens): string[] => [
   ...tokens.weekdays.map(name),
 ];
 
-/** A date with a year is that day; one without is its first occurrence on or after start. */
-const isoDateOf = (date: DateToken, start: string): string | null =>
-  date.year === null
-    ? nextOccurrence(date.month, date.day, start)
-    : isoDate(date.year, date.month, date.day);
-
-/** The weekday the date falls on; the written one when the date does not exist. */
-const realWeekday = (date: DateToken, start: string): number | null => {
-  const day = isoDateOf(date, start);
+/** The weekday the date falls on in the year; the written one when the date does not exist. */
+const realWeekday = (date: DateToken, year: number): number | null => {
+  const day = isoDate(year, date.month, date.day);
   return day === null ? date.weekday : weekdayOf(day);
 };
 
-const mismatch = (date: DateToken, start: string): Row[] => {
-  const real = realWeekday(date, start);
-  return real === date.weekday ? [] : [[label(date, real), label(date)]];
-};
+const mismatches = (dates: readonly DateToken[], yearOf: YearOf): Row[] =>
+  dates.flatMap((date) => {
+    const real = realWeekday(date, yearOf(date));
+    return real === date.weekday ? [] : [[label(date, real), label(date)]];
+  });
 
-const mismatches = (dates: readonly DateToken[], start: string): Row[] =>
-  dates.flatMap((date) => mismatch(date, start));
-
-const hasYear = (tokens: Tokens): boolean => tokens.dates.some((d) => d.year !== null);
-
-/**
- * One year-long window holds every yearless date of the line. The rows are those of the year
- * from the run date; they are dropped when no date on the line has a year and every weekday
- * matches the year starting 30 days before the run date.
- */
-const weekdayRows = (t: Tokens, today: string): Row[] => {
+/** The primary reading's rows, or none when every weekday matches some reading of the line. */
+const weekdayRows = (m: Tokens, t: Tokens, today: string): Row[] => {
   const dated = t.dates.filter((d) => d.weekday !== null);
-  const rows = mismatches(dated, today);
-  const recent =
-    rows.length > 0 && !hasYear(t) && mismatches(dated, recentStart(today)).length === 0;
-  return recent ? [] : rows;
+  const found = readings(m, t, today).map((yearOf) => mismatches(dated, yearOf));
+  return found.some((rows) => rows.length === 0) ? [] : (found[0] ?? []);
 };
 
 const hasWeekday = (tokens: Tokens): boolean => tokens.dates.some((d) => d.weekday !== null);
@@ -102,7 +87,7 @@ const datesResult = (m: Tokens, t: Tokens, ctx: LocaleContext): CheckResult =>
   resultOf(ctx.rules, DATES, labels(m).length + labels(t).length > 0, rowsOf(m, t));
 
 const weekdayResult = (m: Tokens, t: Tokens, ctx: LocaleContext): CheckResult =>
-  resultOf(ctx.rules, WEEKDAY, hasWeekday(m) || hasWeekday(t), weekdayRows(t, ctx.today));
+  resultOf(ctx.rules, WEEKDAY, hasWeekday(m) || hasWeekday(t), weekdayRows(m, t, ctx.today));
 
 export const checkDates: MultiCheck = ({ master, target }, ctx) => ({
   dates: datesResult(master, target, ctx),
