@@ -266,7 +266,7 @@ succeeds for the other locales.
 
 | Param | Type | Req | Description |
 |---|---|---|---|
-| `items` | object[] | yes | 1-50 entries (`max_lines`): `{ channel, field, text, master? }`. `channel` and `field` at most 40 characters; `text` and `master` at most 1000 characters (`max_cell_chars`) |
+| `items` | object[] | yes | 1-50 entries (`max_lines`): `{ channel, field, text, master? }`. `channel` and `field` at most 40 characters; `text` and `master` at most 1000 characters (`max_cell_chars`). An entry may also be a string holding one such JSON object (a calling model sometimes sends each element JSON-encoded): it is parsed and then validated exactly like an object, so every limit applies to it. The string itself is at most 25024 characters (12 per escaped code point across `channel`, `field`, `text` and `master`, plus 64 for keys and whitespace). Any other string (not JSON, JSON that is not an object, a `channel: .. \| field: ..` line) is `invalid_input` |
 
 Response, one result per input item, in input order:
 ```
