@@ -1,5 +1,5 @@
 import type { CheckResult } from "../types.js";
-import { isoDate, nextOccurrence, weekdayOf } from "../tokens/calendar.js";
+import { isoDate, nextOccurrence, recentOccurrence, weekdayOf } from "../tokens/calendar.js";
 import type { DateToken } from "../tokens/dates.js";
 import type { Tokens } from "../tokens/tokenize.js";
 import {
@@ -33,10 +33,16 @@ const isoDateOf = (date: DateToken, today: string): string | null =>
     ? nextOccurrence(date.month, date.day, today)
     : isoDate(date.year, date.month, date.day);
 
+const weekdayOfIso = (iso: string | null): number | null => (iso === null ? null : weekdayOf(iso));
+
+/** A yearless date may still be read in the month after it passed. */
+const recentWeekday = (date: DateToken, today: string): number | null =>
+  date.year === null ? weekdayOfIso(recentOccurrence(date.month, date.day, today)) : null;
+
 const mismatch = (date: DateToken, today: string): Row[] => {
-  const iso = isoDateOf(date, today);
-  const real = iso === null ? date.weekday : weekdayOf(iso);
-  return real === date.weekday || real === null ? [] : [[label(date, real), label(date)]];
+  const real = weekdayOfIso(isoDateOf(date, today)) ?? date.weekday;
+  const fits = real === date.weekday || recentWeekday(date, today) === date.weekday;
+  return fits || real === null ? [] : [[label(date, real), label(date)]];
 };
 
 const hasWeekday = (tokens: Tokens): boolean => tokens.dates.some((d) => d.weekday !== null);
