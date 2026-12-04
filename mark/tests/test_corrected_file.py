@@ -5,7 +5,7 @@ from _config import RULES
 from _corrected_file import applied_fixes, corrected_csv, open_lines
 from _csv_package import parse_csv
 from builders import FILE_LINK, a_written_file, error
-from report_support import delivered_with, write
+from report_support import calls_to, delivered_with, names, write
 from step_builders import (
     a_ctx,
     a_finding,
@@ -17,6 +17,7 @@ from step_builders import (
     ok_body,
 )
 
+CANVAS_FAILED = "The corrected file couldn't be saved; apply the suggested fixes below by hand."
 TRICKY = 'Sagen Sie "Hallo", jetzt\nmit Zeilenumbruch'
 
 
@@ -136,24 +137,20 @@ def test_no_passing_fix_means_no_export(fake_tools, tmp_path):
 
 def test_the_canvas_is_saved_after_the_file_is_written_and_links_it(fake_tools, tmp_path):
     fixed_run(fake_tools, a_ctx(tmp_path), a_written_file())
-    order = [name for name, _ in fake_tools.calls]
+    order = names(fake_tools)
     assert order.index("write_content_to_file") < order.index("create_canvas")
-    canvas = next(p for name, p in fake_tools.calls if name == "create_canvas")
     link = f"Corrected file (1 fix applied, re-checked): [Download]({FILE_LINK})\n"
-    text = canvas["content"]
+    text = calls_to(fake_tools, "create_canvas")[0]["content"]
     assert link + "1 line still needs a person." in text
     assert text.index("Corrected file (") < text.index("## de-DE")
 
 
 def test_a_failed_write_is_in_the_canvas_too(fake_tools, tmp_path):
     fixed_run(fake_tools, a_ctx(tmp_path), error(500))
-    canvas = next(p for name, p in fake_tools.calls if name == "create_canvas")
-    failed = "The corrected file couldn't be saved; apply the fixes above by hand."
-    assert failed in canvas["content"]
+    assert CANVAS_FAILED in calls_to(fake_tools, "create_canvas")[0]["content"]
 
 
 def test_no_passing_fix_puts_no_corrected_line_in_the_canvas(fake_tools, tmp_path):
     ctx = a_ctx(tmp_path)
     write(fake_tools, ctx, a_scored_run(fake_tools, ctx, TWO_FLAGGED))
-    canvas = next(p for name, p in fake_tools.calls if name == "create_canvas")
-    assert "orrected file" not in canvas["content"]
+    assert "orrected file" not in calls_to(fake_tools, "create_canvas")[0]["content"]

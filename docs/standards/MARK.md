@@ -101,13 +101,14 @@ checksum per hop:
   (`unsent_checks`). The report reads only this file and says what was left out. When a fix
   passes the re-check, the report also writes the corrected file from it: the same columns
   and rows with each passing fix applied (never to a line with a price or currency finding),
-  UTF-8 with a BOM, CRLF, through `write_content_to_file`, and links its download in the chat reply and (written first) in the canvas. A fix
-  that reads as a note, not copy (`_fix_notes`: an untranslated line's fix still quoting the
-  old wording, or a do-not-translate-only line's fix that grew by more than the terms) gets
-  the status "reads as a note" and is never applied. A fix that would start a spreadsheet
-  formula (`= + - @`, tab or carriage return first, also after leading whitespace or
-  invisible characters) where the cell it replaces doesn't start with the same character
-  gets the status "starts like a spreadsheet formula" and is never applied either.
+  UTF-8 with a BOM, CRLF, through `write_content_to_file`, and links its download in the chat
+  reply and (written first) in the canvas. A fix that reads as a note, not copy
+  (`_fix_notes`: an untranslated line's fix still quoting the old wording, or a
+  do-not-translate-only line's fix that grew by more than the terms) gets the status
+  "reads as a note" and is never applied. A fix that would start a spreadsheet formula
+  (`= + - @`, tab or carriage return first, also after leading whitespace or invisible
+  characters) where the cell it replaces doesn't start with the same character gets the
+  status "starts like a spreadsheet formula" and is never applied either.
 
 **Source of truth: the repo, not the instance.**
 - Every agent, skill and code step is edited here, then built and imported. Mark exports the
