@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LOCALE_CODE } from "../domain/locale-code.js";
 import type { Limits, Rules } from "../domain/rules.js";
+import { objectOrJsonString } from "./json-object-input.js";
 
 const NAME_MAX = 40;
 const CAMPAIGN_MAX = 100;
@@ -38,12 +39,22 @@ const itemShape = (limits: Limits) => ({
   master: text(limits).exactOptional(),
 });
 
+/** Longest JSON string for one item: four texts, each code point at worst two \uXXXX escapes. */
+const ESCAPED_CODE_POINT = 12;
+const ITEM_JSON_OVERHEAD = 64;
+const itemJsonMax = (limits: Limits): number =>
+  ESCAPED_CODE_POINT * (2 * limits.max_cell_chars + 2 * NAME_MAX) + ITEM_JSON_OVERHEAD;
+
+const ITEMS_DESCRIPTION =
+  "Array of items, one object per text to measure: {channel, field, text, master?}. " +
+  "channel and field are short names such as email and subject; text is the copy to " +
+  "measure; master is the original copy, optional. Send real objects.";
+
+const itemField = (limits: Limits) =>
+  objectOrJsonString(z.object(itemShape(limits)), itemJsonMax(limits));
+
 const itemsField = (limits: Limits) =>
-  z
-    .array(z.object(itemShape(limits)))
-    .min(1)
-    .max(limits.max_lines)
-    .describe("Items to measure: channel, field, text and optionally the master text");
+  z.array(itemField(limits)).min(1).max(limits.max_lines).describe(ITEMS_DESCRIPTION);
 
 export const localizationShape = (rules: Rules) => ({
   campaign: chars(CAMPAIGN_MAX).describe("Campaign name. Never logged"),
