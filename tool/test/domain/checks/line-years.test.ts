@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RUN_DATE, weekdayRows } from "../../support/weekday-rows.js";
+import { RUN_DATE, weekdayRows } from "../../support/rows.js";
 
 // Weekdays used below: 2026-11-01 Sun, 2026-11-15 Sun, 2026-11-27 Fri, 2026-11-29 Sun,
 // 2026-12-01 Tue, 2026-12-06 Sun, 2026-12-28 Mon; 2027-01-10 Sun, 2027-10-15 Fri,

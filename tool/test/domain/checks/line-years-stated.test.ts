@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weekdayRows } from "../../support/weekday-rows.js";
+import { weekdayRows } from "../../support/rows.js";
 
 // Weekdays used below: 2026-11-01 Sun, 2026-11-29 Sun, 2026-12-28 Mon; 2027-01-10 Sun,
 // 2027-11-29 Mon, 2027-12-06 Mon; 2028-02-29 Tue, 2027-12-28 Tue.
@@ -70,5 +70,21 @@ describe("weekday_date_match checks February 29 in a leap reading", () => {
     ["Dienstag, 29. Februar", []],
   ])("reads_feb_29_in_the_leap_year %s", (target, expected) => {
     expect(weekdayRows("Feb 29", target, "de-DE", "2027-12-04")).toEqual(expected);
+  });
+});
+
+describe("weekday_date_match skips February 29 in a year without one", () => {
+  const master = "Thursday, Dec 31 - Monday, Feb 29";
+  const target = "Donnerstag, 31. Dezember - Montag, 29. Februar";
+  // Run 2027-03-20: the previous period (2026-27) matches on Dec 31 and has no Feb 29 to check.
+  it("known_limitation_passes_a_line_when_the_previous_period_has_no_feb_29", () => {
+    expect(weekdayRows(master, target, "de-DE", "2027-03-20")).toEqual([]);
+  });
+  // Run 2027-04-20: the previous period ended over 30 days ago; the coming one (2027-28) is read.
+  it("flags_the_coming_period_once_the_previous_one_is_over_30_days_old", () => {
+    expect(weekdayRows(master, target, "de-DE", "2027-04-20")).toEqual([
+      ["12/31 Fri", "12/31 Thu"],
+      ["2/29 Tue", "2/29 Mon"],
+    ]);
   });
 });

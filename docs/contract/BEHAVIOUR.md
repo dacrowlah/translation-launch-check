@@ -390,9 +390,9 @@ are read as one period, in one calendar:
   New Year, or dates written in any order, stay together.
 - The anchor is the translation's first date with a year. Without one, it is the master's
   first date with a year.
-- With no year on either line, the anchor is the translation's first date (with or without a
-  weekday), in the first year in which the line's latest date falls on or after the run date:
-  the current or coming period. The line also passes when all its weekdays match the period a
+- With no year on either line, the anchor is the translation's first date, with yearless n/n
+  dates counted after the written ones (with or without a weekday), in the first year in which
+  the line's latest date falls on or after the run date: the current or coming period. The line also passes when all its weekdays match the period a
   year earlier, if that period's latest date is at most 30 days before the run date (copy
   written for 2026-11-29 stays quiet on 2026-12-04).
 - When no reading fits, the rows are those of the first reading (the stated year, or the
@@ -403,7 +403,7 @@ are read as one period, in one calendar:
 - `de-DE` `Ends Sunday, Nov 29` / `Endet Samstag, 29. November` -> dates: `11/29 Sun` ->
   `11/29 Sat`; weekday_date_match: `11/29 Sun` -> `11/29 Sat`
 - `de-DE` `Ends Nov 29` / `Endet Samstag, 29. November` -> weekday_date_match: `11/29 Sun` ->
-  `11/29 Sat` (with a run date before 2026-11-29)
+  `11/29 Sat` (with a run date of 2026-11-12)
 - `de-DE` `Nov 1 - Nov 29` / `Montag, 1. November - Sonntag, 29. November` ->
   weekday_date_match: `11/29 Mon` -> `11/29 Sun` (with a run date of 2026-12-04: the coming
   period, 2027, has Monday for both dates; the one that ended 5 days ago, 2026, has Sunday for

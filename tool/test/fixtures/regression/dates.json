@@ -258,6 +258,43 @@
       [["weekday_date_match", "11/8 Sun", "11/8 Mon"]]
     ]
   ],
+  "known_limitation_a_stated_year_far_from_the_line_s_dates_pulls_them_toward_it": [
+    [
+      "de-DE",
+      "Founded Jan 1, 1998. Sale on Sunday, Nov 29.",
+      "Gegruendet am 1. Januar 1998. Sale am Sonntag, 29. November.",
+      [["weekday_date_match", "11/29 Sat", "11/29 Sun"]]
+    ]
+  ],
+  "known_limitation_a_number_written_right_after_a_date_is_read_as_its_year": [
+    [
+      "de-DE",
+      "2000 points on Sunday, Nov 29 and double points on Monday, Nov 30.",
+      "Am Sonntag, 29. November 2000 Punkte und am Montag, 30. November doppelte Punkte.",
+      [
+        ["numbers", "2000", null],
+        ["weekday_date_match", "11/29 Wed", "11/29 Sun"],
+        ["weekday_date_match", "11/30 Thu", "11/30 Mon"]
+      ]
+    ],
+    [
+      "de-DE",
+      "Sunday, Nov 29 2000 bonus points!",
+      "Sonntag, 29. November: 2000 Bonuspunkte!",
+      [
+        ["numbers", null, "2000"],
+        ["weekday_date_match", "11/29 Wed", "11/29 Sun"]
+      ]
+    ]
+  ],
+  "known_limitation_a_slash_date_written_first_is_never_the_anchor": [
+    [
+      "en-GB",
+      "Tuesday 9/1, Sunday Jan 10 and Friday May 1",
+      "Tuesday 1/9, Sunday 10 January and Friday 1 May",
+      [["weekday_date_match", "5/1 Sat", "5/1 Fri"]]
+    ]
+  ],
   "known_limitation_feb_29_read_in_a_year_without_one_is_not_checked": [
     ["de-DE", "Feb 29", "Montag, 29. Februar", []]
   ]
