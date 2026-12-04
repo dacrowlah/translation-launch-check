@@ -21,9 +21,9 @@
       "channel": "email",
       "field": "body",
       "texts": {
-        "en-US": "Hi {{first_name}}, find your favorite colors in our Black Friday sale. Free returns until Sunday, Nov 29. Best wishes, the TrailPro team",
-        "en-GB": "Hi {{first_name}}, find your favorite colors in our Black Friday sale. Free returns until Sunday 29 November. Best wishes, the TrailPro team",
-        "de-CH": "Hallo {{first_name}}, finden Sie Ihre Lieblingsfarben in unserem Black Friday Sale. Kostenlose Rücksendung bis Sonntag, 29. November. Freundliche Grüße, Ihr TrailPro-Team"
+        "en-US": "Hi {{first_name}}, find your favorite colors in our Black Friday sale. Free returns until Sunday, Nov 29, 2026. Best wishes, the TrailPro team",
+        "en-GB": "Hi {{first_name}}, find your favorite colors in our Black Friday sale. Free returns until Sunday 29 November 2026. Best wishes, the TrailPro team",
+        "de-CH": "Hallo {{first_name}}, finden Sie Ihre Lieblingsfarben in unserem Black Friday Sale. Kostenlose Rücksendung bis Sonntag, 29. November 2026. Freundliche Grüße, Ihr TrailPro-Team"
       }
     },
     {

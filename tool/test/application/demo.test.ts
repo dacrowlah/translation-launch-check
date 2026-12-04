@@ -115,13 +115,13 @@ const UK_CH_FIXES: Fix[] = [
   [
     "en-GB",
     "L2",
-    "Hi {{first_name}}, find your favourite colours in our Black Friday sale. Free returns until Sunday 29 November. Best wishes, the TrailPro team",
+    "Hi {{first_name}}, find your favourite colours in our Black Friday sale. Free returns until Sunday 29 November 2026. Best wishes, the TrailPro team",
   ],
   ["en-GB", "L5", "Organise your winter gear: TrailPro jackets from $49.90."],
   [
     "de-CH",
     "L2",
-    "Hallo {{first_name}}, finden Sie Ihre Lieblingsfarben in unserem Black Friday Sale. Kostenlose R\u00fccksendung bis Sonntag, 29. November. Freundliche Gr\u00fcsse, Ihr TrailPro-Team",
+    "Hallo {{first_name}}, finden Sie Ihre Lieblingsfarben in unserem Black Friday Sale. Kostenlose R\u00fccksendung bis Sonntag, 29. November 2026. Freundliche Gr\u00fcsse, Ihr TrailPro-Team",
   ],
   ["de-CH", "L4", "Besuchen Sie unseren neuen Laden an der Bahnhofstrasse in Z\u00fcrich."],
 ];
