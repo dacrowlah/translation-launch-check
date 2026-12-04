@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isoDate,
   nextOccurrence,
-  recentOccurrence,
+  recentStart,
   weekdayOf,
 } from "../../../src/domain/tokens/calendar.js";
 import { FAKE_NOW } from "../../support/clock.js";
@@ -51,18 +51,14 @@ describe("isoDate", () => {
   });
 });
 
-describe("recentOccurrence", () => {
+describe("recentStart", () => {
   it.each([
-    [11, 29, "2026-12-04", "2026-11-29"],
-    [11, 4, "2026-12-04", "2026-11-04"],
-    [11, 3, "2026-12-04", null],
-    [12, 29, "2027-01-10", "2026-12-29"],
-    [2, 29, "2028-03-05", "2028-02-29"],
-    [2, 29, "2027-03-10", null],
-    [12, 4, "2026-12-04", null],
-    [12, 5, "2026-12-04", null],
-    [2, 30, "2026-12-04", null],
-  ])("finds_the_last_occurrence_within_30_days_before_today %s/%s on %s", (m, d, today, iso) => {
-    expect(recentOccurrence(m, d, today)).toBe(iso);
+    ["2026-12-04", "2026-11-04"],
+    ["2026-11-12", "2026-10-13"],
+    ["2027-01-10", "2026-12-11"],
+    ["2028-03-30", "2028-02-29"],
+    ["2027-03-30", "2027-02-28"],
+  ])("is_the_day_30_days_before_today %s", (today, start) => {
+    expect(recentStart(today)).toBe(start);
   });
 });
